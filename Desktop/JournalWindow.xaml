@@ -1,0 +1,40 @@
+<Window x:Class="WorkMemo.Desktop.JournalWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="工作总结" FontFamily="Microsoft YaHei UI" Width="870"
+    Height="560" MinWidth="600" MinHeight="430" WindowStartupLocation="CenterOwner" FontSize="14"
+    Background="#F4F6FB">
+    <Window.Resources>
+        <ResourceDictionary Source="TaskDates.xaml"/>
+    </Window.Resources>
+    <Border Background="#F4F6FB" Padding="22">
+        <DockPanel>
+            <!-- 工作总结。Choose 切换周期，Refresh 查询完成事项和文字进展，更新下方预览。 -->
+            <DockPanel Name="Periods" DockPanel.Dock="Top">
+                <Button DockPanel.Dock="Right" Content="复制总结" Name="CopySummary" Click="Copy"
+                    Style="{StaticResource Primary}"/>
+                <WrapPanel>
+                    <Button Name="Week" Content="本周" Click="Choose" Width="68"/>
+                    <Button Name="Month" Content="本月" Click="Choose" Width="68" Margin="5,0"/>
+                    <Button Name="Custom" Content="自定义" Click="Choose" Width="80"/>
+                    <TextBlock Name="RangeLabel" Foreground="{StaticResource Muted}" VerticalAlignment="Center"
+                        Margin="12,0,0,0"/>
+                </WrapPanel>
+            </DockPanel>
+            <WrapPanel Name="RangeFields" DockPanel.Dock="Top" Margin="0,12,0,0" Visibility="Collapsed">
+                <Label Target="{Binding ElementName=FromDay}" Content="开始日期" VerticalAlignment="Center"/>
+                <DatePicker Name="FromDay" Style="{StaticResource TaskDate}" Width="160"
+                    AutomationProperties.Name="总结开始日期"/>
+                <Label Target="{Binding ElementName=ToDay}" Content="结束日期" VerticalAlignment="Center"
+                    Margin="12,0,0,0"/>
+                <DatePicker Name="ToDay" Style="{StaticResource TaskDate}" Width="160"
+                    AutomationProperties.Name="总结结束日期"/>
+            </WrapPanel>
+            <TextBlock DockPanel.Dock="Top" Name="Hint" Foreground="{StaticResource Accent}" Margin="0,8"/>
+            <Border Background="White" CornerRadius="10" Padding="4">
+                <!-- 复制按钮读取这份只读预览，附件始终留在任务详情里。 -->
+                <TextBox Name="Weekly" Foreground="{StaticResource Ink}" Padding="16,10" BorderThickness="0"
+                    TextBlock.LineHeight="24" AutomationProperties.Name="工作总结正文" IsReadOnly="True"
+                    TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+            </Border>
+        </DockPanel>
+    </Border>
+</Window>

@@ -1,0 +1,169 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- 日历单元格。触发器分别标记今天与选中日期，切换选择时仍能辨认今天。 -->
+    <Style x:Key="PickerDay" TargetType="CalendarDayButton">
+        <Setter Property="Foreground" Value="#273552"/>
+        <Setter Property="Width" Value="34"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CalendarDayButton">
+                    <Border x:Name="Cell" CornerRadius="7" BorderThickness="1" Margin="1" Background="Transparent">
+                        <Grid>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Ellipse x:Name="Dot" Width="4" Height="4" Margin="0,0,0,2" Fill="#514BC8"
+                                VerticalAlignment="Bottom" Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsInactive" Value="True">
+                            <Setter Property="Foreground" Value="#8792AA"/>
+                        </Trigger>
+                        <Trigger Property="IsToday" Value="True">
+                            <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="Cell" Property="BorderBrush" Value="#7772D9"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Cell" Property="Background" Value="#EAEAFF"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Cell" Property="Background" Value="#4D49CA"/>
+                            <Setter TargetName="Dot" Property="Fill" Value="White"/>
+                            <Setter Property="Foreground" Value="White"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Cell" Property="BorderBrush" Value="#17244D"/>
+                            <Setter TargetName="Cell" Property="BorderThickness" Value="2"/>
+                        </Trigger>
+                        <Trigger Property="IsBlackedOut" Value="True">
+                            <Setter Property="Opacity" Value="0.4"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- 日历外观供独立日历和日期输入框的下拉日历共用。 -->
+    <Style x:Key="PickerCalendar" TargetType="Calendar">
+        <Setter Property="CalendarDayButtonStyle" Value="{StaticResource PickerDay}"/>
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI"/>
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Calendar">
+                    <StackPanel x:Name="PART_Root">
+                        <Border Background="White" BorderBrush="#C4CDE6" BorderThickness="1" CornerRadius="10"
+                            Padding="8" Margin="0,4">
+                            <CalendarItem x:Name="PART_CalendarItem" Style="{TemplateBinding CalendarItemStyle}"
+                                Background="White" BorderThickness="0"/>
+                        </Border>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- 日期输入框。保留 PART_TextBox、PART_Button 和 PART_Popup，供 WPF 处理键盘录入与弹出日历。 -->
+    <Style x:Key="TaskDate" TargetType="DatePicker">
+        <Setter Property="CalendarStyle" Value="{StaticResource PickerCalendar}"/>
+        <Setter Property="Height" Value="36"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="#18233A"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="DatePicker">
+                    <Grid x:Name="PART_Root">
+                        <Border x:Name="Frame" CornerRadius="8" BorderThickness="1" BorderBrush="#B2BED8"
+                            Background="White"/>
+                        <Grid Margin="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="34"/>
+                            </Grid.ColumnDefinitions>
+                            <DatePickerTextBox x:Name="PART_TextBox" Padding="8,0,0,0"
+                                VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0"
+                                Foreground="{TemplateBinding Foreground}" FontSize="{TemplateBinding FontSize}"
+                                FontFamily="{TemplateBinding FontFamily}"
+                                AutomationProperties.Name="{Binding Path=(AutomationProperties.Name),RelativeSource={RelativeSource TemplatedParent}}">
+                                <DatePickerTextBox.Template>
+                                    <ControlTemplate TargetType="DatePickerTextBox">
+                                        <Grid Background="Transparent">
+                                            <ScrollViewer x:Name="PART_ContentHost"
+                                                HorizontalScrollBarVisibility="Hidden"
+                                                VerticalScrollBarVisibility="Hidden"/>
+                                            <TextBlock Name="Prompt" Text="选择日期" Margin="8,0,0,0"
+                                                VerticalAlignment="Center" IsHitTestVisible="False"
+                                                Foreground="#69758E" Visibility="Collapsed"/>
+                                        </Grid>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="Text" Value="">
+                                                <Setter TargetName="Prompt" Property="Visibility" Value="Visible"/>
+                                            </Trigger>
+                                            <!-- 只有新增待办使用“今天”作为空值提示，其他日期框仍提示选择日期。 -->
+                                            <DataTrigger
+                                                Binding="{Binding Tag, RelativeSource={RelativeSource AncestorType=DatePicker}}"
+                                                Value="TodayDefault">
+                                                <Setter TargetName="Prompt" Property="Text" Value="今天"/>
+                                                <Setter TargetName="Prompt" Property="Foreground" Value="#18233A"/>
+                                            </DataTrigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </DatePickerTextBox.Template>
+                            </DatePickerTextBox>
+                            <Button x:Name="PART_Button" Grid.Column="1" Focusable="False" IsTabStop="False"
+                                Cursor="Hand" Style="{x:Null}" ToolTip="打开日历 (Alt+↓)"
+                                AutomationProperties.Name="打开日历">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="Icon" CornerRadius="6" Background="Transparent">
+                                            <Path Width="17" Height="18" Stretch="Uniform" Stroke="#4847AA"
+                                                StrokeThickness="1.5" StrokeLineJoin="Round"
+                                                StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                Data="M 3,4 H 17 Q 19,4 19,6 V 17 Q 19,19 17,19 H 3 Q 1,19 1,17 V 6 Q 1,4 3,4 Z M 6,1 V 6 M 14,1 V 6 M 1,9 H 19 M 6,13 H 8 M 12,13 H 14"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Icon" Property="Background" Value="#E4E6FF"/>
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="Icon" Property="Background" Value="#CDD2FF"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" StaysOpen="False"
+                            Focusable="False"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="#746FCE"/>
+                            <Setter TargetName="Frame" Property="Background" Value="#FAFAFF"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="#514BC8"/>
+                            <Setter TargetName="Frame" Property="BorderThickness" Value="2"/>
+                        </Trigger>
+                        <Trigger Property="IsDropDownOpen" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="#514BC8"/>
+                            <Setter TargetName="Frame" Property="BorderThickness" Value="2"/>
+                        </Trigger>
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter TargetName="Frame" Property="BorderBrush" Value="#B32939"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="PART_Root" Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

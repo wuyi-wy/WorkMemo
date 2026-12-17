@@ -1,0 +1,54 @@
+<Window x:Class="WorkMemo.Desktop.ProgressNote" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="写进展" ShowInTaskbar="False" Width="550"
+    Height="570" MinWidth="420" MinHeight="450" WindowStartupLocation="CenterOwner" Background="#F5F6FC"
+    FontSize="14" FontFamily="Microsoft YaHei UI" Foreground="{StaticResource Ink}">
+    <Border Background="#F5F6FC" Padding="20">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" FontSize="21"
+                    FontWeight="SemiBold"/>
+
+                <!-- 窗口标题随新增或编辑模式变化，任务名标明这条进展归属哪项任务。 -->
+                <TextBlock Name="TaskName" FontSize="14" Foreground="{StaticResource Muted}"
+                    TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+            </StackPanel>
+            <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="0,12,0,0">
+                <!-- 保存才提交正文和附件变更，取消会放弃本次编辑。 -->
+                <Button TabIndex="10" Name="SaveButton" DockPanel.Dock="Right" Content="保存进展"
+                    Style="{StaticResource Primary}" Click="Save"/>
+                <Button DockPanel.Dock="Right" TabIndex="11" Content="取消" IsCancel="True" Margin="0,0,8,0"/>
+            </DockPanel>
+            <TextBlock Name="Error" Foreground="#B32939" DockPanel.Dock="Bottom" TextWrapping="Wrap"
+                AutomationProperties.LiveSetting="Polite"/>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="66"/>
+                    <RowDefinition Name="AttachmentRow" Height="1.4*" MaxHeight="135"/>
+                </Grid.RowDefinitions>
+                <DockPanel>
+                    <Label DockPanel.Dock="Top" Content="进展内容" Target="{Binding ElementName=Note}" Padding="0,0,0,6"
+                        FontWeight="SemiBold"/>
+                    <TextBox Name="Note" TabIndex="0" Padding="10" TextWrapping="Wrap" AcceptsReturn="True"
+                        VerticalScrollBarVisibility="Auto" BorderBrush="#BCC5E2" AutomationProperties.Name="进展内容"/>
+                </DockPanel>
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,12,0,0">
+                        <TextBlock Text="截图与附件" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                        <WrapPanel>
+                            <!-- 粘贴截图保存图像，选图和选文件只关联原路径。RenderFiles 将待保存的附件放入 Tiles。 -->
+                            <Button TabIndex="1" Name="PasteButton" Content="粘贴截图" Click="PasteImage"
+                                ToolTip="Ctrl+V"/>
+                            <Button TabIndex="2" Name="PictureButton" Content="选图片" Click="ChoosePicture"
+                                Margin="6,0"/>
+                            <Button TabIndex="3" Name="FileButton" Content="添加附件" Click="ChooseFile"/>
+                        </WrapPanel>
+                        <TextBlock
+                            Text="选图和附件只保存路径，移动文件或换电脑后可能无法打开。Ctrl+V 粘贴的截图随库备份。单个 ≤ 20 MB，每条 ≤ 10 个、共 ≤ 50 MB。"
+                            Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                        <WrapPanel Name="Tiles"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </Border>
+</Window>

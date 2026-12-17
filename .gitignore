@@ -1,0 +1,8 @@
+.packages/
+**/bin/
+**/obj/
+.vs/
+data/
+*.db*
+*.zip
+*.user

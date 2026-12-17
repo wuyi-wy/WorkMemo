@@ -1,0 +1,60 @@
+<Window x:Class="WorkMemo.Desktop.CompletionWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="记为已完成" Width="470" SizeToContent="Height"
+    WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False" FontFamily="Microsoft YaHei UI"
+    FontSize="14" Foreground="{StaticResource Ink}">
+    <Window.Resources>
+        <ResourceDictionary Source="TaskDates.xaml"/>
+    </Window.Resources>
+    <Border Background="#F5F6FC" Padding="24">
+        <StackPanel>
+            <!-- 补录、完成待办和修改完成时间共用输入框。Save 按原任务状态调用对应写入方法。 -->
+            <TextBlock Name="Heading" Text="补录已完成事项" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock Name="Subject" Margin="0,8,0,18" TextWrapping="Wrap" MaxHeight="62"
+                TextTrimming="CharacterEllipsis" Foreground="{StaticResource Muted}"/>
+            <WrapPanel>
+                <Button Name="Today" Content="今天" Tag="0" Click="Pick"/>
+                <Button Name="Yesterday" Content="昨天" Margin="8,0" Tag="-1" Click="Pick"/>
+                <Button Name="Earlier" Content="前天" Tag="-2" Click="Pick"/>
+            </WrapPanel>
+            <Grid Margin="0,14,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="150"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,14,0">
+                    <Label Padding="0,0,0,6" Content="完成日期" Target="{Binding ElementName=Day}"/>
+
+                    <!-- 日期按本地日历选择。时间留空时只记录日期，不补零点。 -->
+                    <DatePicker Name="Day" Style="{StaticResource TaskDate}" AutomationProperties.Name="完成日期"
+                        DateValidationError="InvalidDate"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <Label Padding="0,0,0,6" Content="完成时间（可留空）" Target="{Binding ElementName=Clock}"/>
+                    <Border Height="36" Background="White" BorderThickness="1" CornerRadius="8">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="#B2BED8"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBox Name="Clock" AutomationProperties.Name="完成时间，可留空" BorderThickness="0"
+                            Background="Transparent" Margin="6,2" VerticalContentAlignment="Center"/>
+                    </Border>
+                </StackPanel>
+            </Grid>
+            <TextBlock Text="时间可留空，填写时请用 24 小时制，例如 14:30。" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+            <TextBlock Name="Error" Margin="0,8" Foreground="#B52B38" TextWrapping="Wrap"
+                AutomationProperties.LiveSetting="Assertive"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Name="Cancel" Content="取消" IsCancel="True" Margin="0,0,10,0"/>
+                <Button Name="Confirm" Content="保存完成记录" Click="Save" IsDefault="True"
+                    Style="{StaticResource Primary}"/>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</Window>

@@ -1,0 +1,147 @@
+<Window x:Class="WorkMemo.Desktop.Planner" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="任务详情" Width="500" Height="690"
+    WindowStartupLocation="CenterOwner" Background="#F5F6FC" FontFamily="Microsoft YaHei UI" FontSize="14"
+    Foreground="{StaticResource Ink}" MinWidth="410" MinHeight="365">
+    <Window.Resources>
+        <ResourceDictionary Source="TaskDates.xaml"/>
+    </Window.Resources>
+    <Border Background="#F5F6FC" Padding="22">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <!-- 日历视图。RefreshCalendar 按所选日期查询，Schedule_Click 只把计划日传回主窗口。 -->
+            <Grid Name="CalendarPane" Grid.ColumnSpan="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="290"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,18,0">
+                    <Calendar Name="Month" Style="{StaticResource PickerCalendar}"
+                        AutomationProperties.Name="查看日期"/>
+                    <Button Name="Schedule" Content="为这天加任务" Click="Schedule_Click" Margin="0,12,0,6"/>
+                    <TextBlock Text="只预填计划日期，不设置截止或提醒。" TextWrapping="Wrap" FontSize="12"
+                        Foreground="{StaticResource Muted}"/>
+                </StackPanel>
+                <DockPanel Grid.Column="1">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,4,0,12">
+                        <ComboBox Name="Browse" Width="140" DockPanel.Dock="Right"
+                            AutomationProperties.Name="浏览方式"/>
+                        <TextBlock Name="DayTitle" VerticalAlignment="Center" FontSize="19" FontWeight="Bold"/>
+                    </DockPanel>
+                    <TextBlock Name="DayHint" DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap"
+                        Foreground="{StaticResource Muted}" FontSize="12"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Name="FirstHeading" Foreground="{StaticResource Accent}"
+                                FontWeight="SemiBold" Margin="0,8"/>
+                            <ItemsControl Name="Added"/>
+                            <TextBlock Name="SecondHeading" Foreground="#176D58" FontWeight="SemiBold"
+                                Margin="0,18,0,8"/>
+                            <ItemsControl Name="Completed"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
+            <!-- 任务详情。LoadItem 加载字段，Save 保存修改，FinishAt_Click 单独处理指定完成时间。 -->
+            <DockPanel Grid.Column="1" Name="Editor">
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                    <Button DockPanel.Dock="Left" Name="FinishAt" Content="按指定时间完成" Click="FinishAt_Click"
+                        Visibility="Collapsed" Margin="0,0,10,0"/>
+                    <Button Name="SaveTaskButton" Click="Save" Content="保存任务" Style="{StaticResource Primary}"/>
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Name="Message" TextWrapping="Wrap"
+                    Foreground="{StaticResource Accent}"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock Name="Heading" Text="任务内容" FontSize="19" FontWeight="SemiBold"
+                            Margin="0,0,0,10"/>
+                        <TextBox Name="Subject" MaxLength="120" MinHeight="38" Padding="8,6" TextWrapping="Wrap"
+                            AutomationProperties.Name="任务内容"/>
+                        <Label Content="工作进度" Target="{Binding ElementName=Progress}" Margin="0,6,0,0"/>
+                        <ComboBox Name="Progress" SelectedValuePath="Id" Height="32"/>
+
+                        <!-- 开始日只管计划。清除后要点“保存任务”才会写入数据库。 -->
+                        <WrapPanel Name="StartRow" Margin="0,10,0,0">
+                            <Label Content="计划开始日" Padding="0,0,10,0" Target="{Binding ElementName=PlanDay}"
+                                VerticalAlignment="Center"/>
+                            <DatePicker Name="PlanDay" Style="{StaticResource TaskDate}" Width="152"
+                                AutomationProperties.Name="计划开始日" ToolTip="独立于截止时间，不触发提醒"/>
+                            <Button Name="ClearPlan" Content="清除计划" Background="Transparent" Margin="6,0,0,0"
+                                Click="ClearPlan_Click"/>
+                        </WrapPanel>
+                        <!-- 进展与附件。RefreshNotes 按天生成记录和附件按钮，写进展与编辑共用 ProgressNote。 -->
+                        <Border Name="NotesPanel" Margin="0,14,0,4" Padding="12,9" Background="White"
+                            CornerRadius="9" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                            <DockPanel>
+                                <DockPanel DockPanel.Dock="Top">
+                                    <Button DockPanel.Dock="Right" Name="AddNote" Content="写进展"
+                                        Click="WriteProgress" Padding="14,4"/>
+                                    <TextBlock Name="NotesTitle" FontWeight="SemiBold" FontSize="15"
+                                        VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <ScrollViewer Name="NotesHistory" MaxHeight="226" VerticalScrollBarVisibility="Auto"
+                                    HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="本任务的历史进展">
+                                    <StackPanel Name="NoteRows"/>
+                                </ScrollViewer>
+                            </DockPanel>
+                        </Border>
+                        <Label Content="截止时间（可选）" Margin="0,6,0,0"/>
+
+                        <!-- 截止时间可以手动设置，也可以按收到时间和处理时长计算。 -->
+                        <ComboBox Name="Mode" Height="32"/>
+                        <StackPanel Name="Calculation">
+                            <WrapPanel Margin="0,7,0,0">
+                                <Label Content="处理时长" Target="{Binding ElementName=Hours}"
+                                    VerticalAlignment="Center"/>
+                                <TextBox Name="Hours" Width="76" Height="32" VerticalContentAlignment="Center"
+                                    HorizontalContentAlignment="Center" AutomationProperties.Name="处理小时数"/>
+                                <TextBlock Text="小时（留空按 48 小时）" VerticalAlignment="Center" Margin="7,0,0,0"/>
+                            </WrapPanel>
+                            <Label Content="实际收到时间（只跳过周六、周日）"/>
+                            <WrapPanel>
+                                <DatePicker Name="Arrived" Style="{StaticResource TaskDate}" Width="155"
+                                    AutomationProperties.Name="实际收到日期"/>
+                                <TextBox Name="ArrivalTime" Width="72" VerticalContentAlignment="Center"
+                                    HorizontalContentAlignment="Center" Margin="8,0"/>
+                                <Button Content="计算截止时间" Click="Calculate"/>
+                            </WrapPanel>
+                        </StackPanel>
+                        <WrapPanel Margin="0,8,0,2">
+                            <DatePicker Name="Deadline" Style="{StaticResource TaskDate}" Width="155"
+                                AutomationProperties.Name="截止日期"/>
+                            <TextBox Name="Clock" Width="76" Height="36" VerticalContentAlignment="Center"
+                                HorizontalContentAlignment="Center" Margin="8,0" AutomationProperties.Name="截止时刻"/>
+                            <Button Name="RemoveDue" Click="ClearDeadline" Content="清除截止" Background="Transparent"/>
+                        </WrapPanel>
+                        <TextBlock Name="Countdown" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,5,0,0"
+                            Foreground="{StaticResource Ink}"/>
+                        <StackPanel Name="Alerts" Visibility="Collapsed">
+                            <Label Content="到期提醒" Target="{Binding ElementName=Retry}"/>
+                            <ComboBox Name="Retry" Height="32"/>
+                            <TextBlock Name="ReminderHint" Margin="0,5,0,0" Foreground="{StaticResource Muted}"
+                                TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Expander Header="更多" Name="More" Margin="0,16,0,10" IsExpanded="False">
+                            <StackPanel Margin="2,6">
+                                <Label Content="项目"/>
+                                <TextBox Name="ProjectName" Height="30" MaxLength="60"/>
+                                <Label Content="重复周期"/>
+                                <ComboBox Name="Repeat" Height="30"/>
+                                <Label Content="上级任务"/>
+                                <ComboBox Name="Master" Height="30"/>
+                                <WrapPanel Margin="0,10,0,0">
+                                    <Button Name="ChildButton" Click="Child" Content="添加子任务"/>
+                                    <Button Click="SaveTemplate" Content="存为模板" Margin="8,0"/>
+                                </WrapPanel>
+                                <Label Content="套用模板新建"/>
+                                <ComboBox Name="Presets" Height="30"/>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Checks/">
+    <Project Path="Checks/WorkMemo.Checks.csproj" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="Core/WorkMemo.Core.csproj" />
+  </Folder>
+  <Folder Name="/Desktop/">
+    <Project Path="Desktop/WorkMemo.Desktop.csproj" />
+  </Folder>
+</Solution>

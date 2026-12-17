@@ -1,0 +1,200 @@
+<Window x:Class="WorkMemo.Desktop.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:local="clr-namespace:WorkMemo.Desktop" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="个人工作管理助手" Width="760" Height="500" ResizeMode="CanResize" WindowStartupLocation="Manual"
+    Background="White" Foreground="{StaticResource Ink}" FontFamily="Microsoft YaHei UI" FontSize="14">
+    <Window.Resources>
+        <ResourceDictionary Source="TaskDates.xaml"/>
+    </Window.Resources>
+    <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" CanContentScroll="False">
+        <Grid Background="White" MinWidth="820" MinHeight="555"
+            Height="{Binding RelativeSource={RelativeSource AncestorType=ScrollViewer},Path=ViewportHeight}"
+            Width="{Binding RelativeSource={RelativeSource AncestorType=ScrollViewer},Path=ViewportWidth}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="184"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <Border Background="#F4F5FB" Padding="13,24">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="个人工作管理助手" FontSize="17" FontWeight="Bold"
+                        Margin="6,0,0,25"/>
+                    <Button DockPanel.Dock="Bottom" Content="设置" Click="Settings_Click"
+                        HorizontalContentAlignment="Left"/>
+                    <StackPanel>
+                        <!-- 左侧导航。任务日历与工作总结各自打开独立窗口。 -->
+                        <Button Name="TaskNav" Content="任务" Click="TaskNav_Click" Style="{StaticResource Primary}"
+                            Margin="0,2"/>
+                        <Button Name="CalendarButton" Content="日历" Click="Planner_Click" Margin="0,2"/>
+                        <Button Content="工作总结" Name="Report" Click="Journal_Click" Margin="0,2"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <DockPanel Grid.Column="1" Margin="24,24,24,14">
+                <TextBlock Name="Page" DockPanel.Dock="Top" FontSize="26" FontWeight="Bold"/>
+                <TextBlock DockPanel.Dock="Bottom" Name="Feedback" Foreground="{StaticResource Accent}"
+                    Margin="0,10" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <StackPanel DockPanel.Dock="Top" Name="Settings" Visibility="Collapsed">
+                    <WrapPanel Margin="0,16,0,0">
+                        <Button Content="管理工作进度…" Click="Manage_Click"/>
+                    </WrapPanel>
+                    <TextBlock Text="桌面工具" Margin="0,24,0,8" FontWeight="Bold"/>
+                    <WrapPanel>
+                        <Button Content="显示或关闭悬浮窗" Click="Float_Click"/>
+                        <Button Content="试提醒 · 15 秒" Click="TestReminder_Click" Margin="10,0"/>
+                    </WrapPanel>
+                    <TextBlock Text="悬浮窗置顶显示近期任务。关闭主窗口后，提醒仍在托盘运行。" Margin="0,10"
+                        Foreground="{StaticResource Muted}"/>
+                    <TextBlock Text="数据安全" Margin="0,24,0,8" FontWeight="Bold"/>
+                    <Button Name="Backups" HorizontalAlignment="Left" Content="本地备份与恢复…" Click="Backup_Click"/>
+                    <TextBlock Text="每天首次运行自动备份。恢复前需要确认，并会保存当前数据的副本。" Margin="0,10"
+                        Foreground="{StaticResource Muted}"/>
+                    <TextBlock Text="快捷键     Ctrl+N 新建待办     Ctrl+F 搜索" Margin="0,28"/>
+                </StackPanel>
+                <!-- 顶部录入。回车和“添加待办”都调用 AddTask，“记为已完成”通过 LogDone 打开补录窗口。 -->
+                <DockPanel Name="Workspace">
+                    <TextBlock DockPanel.Dock="Top" Name="Guide" Margin="0,8,0,18"
+                        Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Name="LogCompleted" Content="记为已完成" Click="LogDone"
+                            Padding="16,6" ToolTip="选择实际完成日期，可补录以前的工作"/>
+                        <Button DockPanel.Dock="Right" Content="添加待办" Click="Add_Click"
+                            Style="{StaticResource Primary}" Margin="8,0" Padding="16,6"/>
+                        <Grid>
+                            <TextBox Name="TitleInput" MaxLength="120" KeyDown="TitleInput_KeyDown" Height="42"
+                                Padding="10,0" VerticalContentAlignment="Center" BorderBrush="#B7B6E9"
+                                AutomationProperties.Name="事项名称"/>
+                            <TextBlock Text="写下要做或已做的事" Margin="12,0" VerticalAlignment="Center"
+                                Foreground="{StaticResource Muted}" IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=TitleInput}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,8,0,0">
+                        <!-- 空值显示“今天”。保存时再取本机日期，跨午夜也能用当天，不产生截止提醒。 -->
+                        <DatePicker Name="NewPlan" Tag="TodayDefault" Style="{StaticResource TaskDate}" Width="152"
+                            AutomationProperties.Name="计划开始日，留空默认今天" ToolTip="选择开始日期，留空为今天，不设置截止或提醒"/>
+                    </StackPanel>
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,17,0,10">
+                        <RadioButton Name="OpenMode" IsChecked="True" Content="未完成" VerticalAlignment="Center"
+                            Margin="0,0,15,0"/>
+                        <RadioButton Name="DoneMode" Content="已完成" VerticalAlignment="Center" Margin="0,0,20,0"/>
+                        <StackPanel Name="QuickBar" Orientation="Horizontal">
+                            <Button Content="全部未完成" Name="AllTasks" Tag="-1" Click="Quick_Click"/>
+                            <Button Content="待开始" Name="NotStarted" Tag="0" Click="Quick_Click" Margin="4,0"/>
+                            <Button Content="进行中" Name="Working" Tag="1" Click="Quick_Click"/>
+                            <ComboBox Name="Scope" Margin="8,0,0,0" Width="145" Height="32"
+                                VerticalContentAlignment="Center" AutomationProperties.Name="更多筛选"/>
+                        </StackPanel>
+                        <!-- 已完成的日期筛选。Range_Click 切换范围，只有自定义范围才展开下面的 DateFields。 -->
+                        <StackPanel Name="Dates" Orientation="Horizontal" Visibility="Collapsed">
+                            <Button Name="ThisWeek" Content="本周" Click="Range_Click"/>
+                            <Button Name="RecentMonth" Content="近一个月" Click="Range_Click" Margin="4,0"/>
+                            <Button Name="AnyDay" Content="全部" Click="Range_Click"/>
+                            <Button Name="CustomDays" Content="自定义" Click="Range_Click" Margin="4,0,0,0"/>
+                        </StackPanel>
+                        <CheckBox Name="HasDue" Content="只看有截止时间" Margin="12,0" VerticalAlignment="Center"/>
+                        <Button Content="重置筛选" Click="Reset_Click" Background="Transparent"/>
+                    </WrapPanel>
+                    <StackPanel DockPanel.Dock="Top" Name="DateFields" Orientation="Horizontal"
+                        Visibility="Collapsed" Margin="0,0,0,8">
+                        <Label Content="完成日期" VerticalAlignment="Center" Target="{Binding ElementName=OnDay}"/>
+                        <DatePicker Name="OnDay" Style="{StaticResource TaskDate}" Width="150"
+                            AutomationProperties.Name="开始日期" ToolTip="开始日期，留空不限"/>
+                        <Label Content="至" VerticalAlignment="Center" Margin="3,0"
+                            Target="{Binding ElementName=Through}"/>
+                        <DatePicker Name="Through" Style="{StaticResource TaskDate}" Width="150"
+                            AutomationProperties.Name="结束日期" ToolTip="结束日期，留空不限"/>
+                    </StackPanel>
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Label Content="任务名称"/>
+
+                        <!-- 输入任务名后，UpdateRows 会把搜索条件与日期、项目筛选一起应用。 -->
+                        <TextBox Name="Query" Width="148" VerticalContentAlignment="Center"/>
+                        <Button Name="ClearSearch" Content="清空" Background="Transparent"/>
+                        <ComboBox Name="Filter" Width="115" Margin="10,0" VerticalContentAlignment="Center"/>
+                        <StackPanel Orientation="Horizontal" Name="StageBar">
+                            <Label Content="所选任务进度"/>
+                            <ComboBox Name="Stage" Width="150" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <Grid>
+                        <!-- 任务列表。每行绑定一个 TaskRow，滚动时复用可见区域附近的控件。 -->
+                        <ListBox Name="Tasks" ScrollViewer.CanContentScroll="True"
+                            VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                            BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                            HorizontalContentAlignment="Stretch" AutomationProperties.Name="任务清单">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <!-- 同一周、同一天的标题只挂在首个匹配任务上，避免额外的空分组。 -->
+                                        <TextBlock Text="{Binding WeekHeading}"
+                                            Visibility="{Binding WeekVisibility}" Background="#F0F1FC"
+                                            Foreground="{StaticResource Accent}" FontWeight="SemiBold" Padding="8,5"
+                                            Margin="0,6,0,0"/>
+                                        <TextBlock Text="{Binding DayHeading}" Visibility="{Binding DayVisibility}"
+                                            Foreground="{StaticResource Ink}" FontWeight="SemiBold"
+                                            Margin="5,9,0,0"/>
+                                        <Border BorderThickness="0,0,0,1" BorderBrush="{StaticResource Line}"
+                                            Padding="4,10">
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding Number}"
+                                                    Visibility="{Binding NumberVisibility}"
+                                                    VerticalAlignment="Center" TextAlignment="Right" MinWidth="22"
+                                                    Margin="0,0,10,0" Foreground="{StaticResource Muted}"/>
+
+                                                <!-- 勾选状态单向读取。Complete_Click 先保存完成或恢复操作，再刷新列表。 -->
+                                                <local:TaskCheck VerticalAlignment="Center" Margin="2,0,15,0"
+                                                    IsChecked="{Binding Item.Done, Mode=OneWay}"
+                                                    Toggled="Complete_Click"
+                                                    AutomationProperties.Name="{Binding Title, StringFormat=完成或重新打开 {0}}">
+                                                    <CheckBox.LayoutTransform>
+                                                        <ScaleTransform ScaleX="1.3" ScaleY="1.3"/>
+                                                    </CheckBox.LayoutTransform>
+                                                </local:TaskCheck>
+                                                <Button DockPanel.Dock="Right" Content="删除" Background="Transparent"
+                                                    Foreground="{StaticResource Muted}" Click="Delete_Click"
+                                                    VerticalAlignment="Center"/>
+                                                <Button DockPanel.Dock="Right" Content="详情" Click="Planner_Click"
+                                                    VerticalAlignment="Center" ToolTip="项目、截止时间、子任务、重复与模板"/>
+                                                <Button DockPanel.Dock="Right" Content="修改完成时间"
+                                                    Visibility="{Binding ReviseVisibility}" Click="ReviseCompletion_Click"
+                                                    Margin="0,0,6,0" VerticalAlignment="Center" Padding="8,4"
+                                                    AutomationProperties.Name="{Binding Title, StringFormat=修改完成时间 {0}}"
+                                                    ToolTip="更正日期或时分，任务保持已完成"/>
+                                                <Button DockPanel.Dock="Right" Content="计划开始"
+                                                    Visibility="{Binding PlanVisibility}" Click="Planner_Click"
+                                                    Tag="Plan" ToolTip="修改或清除计划开始日" Margin="0,0,6,0"
+                                                    VerticalAlignment="Center" Background="Transparent"/>
+                                                <StackPanel Margin="0,0,8,0">
+                                                    <TextBlock Text="{Binding Title}" TextWrapping="Wrap"
+                                                        FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Risk}"
+                                                        Visibility="{Binding RiskVisibility}"
+                                                        Foreground="{Binding RiskColor}" TextWrapping="Wrap"
+                                                        Margin="0,3,0,0" FontWeight="SemiBold"/>
+                                                    <TextBlock Text="{Binding Detail}" TextWrapping="Wrap"
+                                                        FontSize="12" Foreground="{StaticResource Muted}"
+                                                        Margin="0,5,0,0"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Name="Empty" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Foreground="{StaticResource Muted}" IsHitTestVisible="False"/>
+                    </Grid>
+                </DockPanel>
+            </DockPanel>
+        </Grid>
+    </ScrollViewer>
+</Window>

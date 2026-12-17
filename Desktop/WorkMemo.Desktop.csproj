@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- WPF starts the process. WinForms is used only for the tray and cannot set DPI awareness after WPF initialization. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>WorkMemo</AssemblyName>
+    <Nullable>enable</Nullable>
+    <Version>0.5.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/WorkMemo.Core.csproj" />
+  </ItemGroup>
+</Project>
+
+
+
